@@ -27,7 +27,7 @@ const organizationSchema = {
   url: "https://builker.com",
   sameAs: [
     "https://builker.com",
-    "https://inmodata.io",
+    "https://inmodata.builker.com",
     "https://tayra.com.co",
   ],
 };

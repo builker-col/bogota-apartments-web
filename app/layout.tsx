@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/bogota-apartments/site";
@@ -76,6 +77,11 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         {children}
         <Analytics />
+        <Script
+          src="https://analytics.ahrefs.com/analytics.js"
+          data-key="X34xmoYxA/FfsOj/i56UwQ"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

@@ -1,37 +1,119 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { Check, Copy } from "lucide-react";
+import { InmodataBanner } from "@/components/promo/InmodataBanner";
 import { API_PREVIEW } from "@/lib/bogota-apartments/data";
 import { copyToClipboard } from "@/lib/bogota-apartments/copy-to-clipboard";
 
-const snippet = `// Contrato de integración — demo, no ejecutar todavía
-const response = await fetch(
-  "https://api.inmodata.io/open-data/bogota/v1/query",
-  {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      zone: "chapinero",
-      propertyType: "apartment",
-      groupBy: "month"
-    })
-  }
-);
+type Endpoint = (typeof API_PREVIEW.endpoints)[number];
 
-const result = await response.json();`;
+const LANGUAGES = ["cURL", "JavaScript", "Python"] as const;
+type Language = (typeof LANGUAGES)[number];
+
+const BODIES: Record<string, Record<string, string>> = {
+  "/query": { zone: "chapinero", propertyType: "apartment", groupBy: "month" },
+  "/assistant": { question: "¿Qué zonas puedo comparar?" },
+};
+
+function buildSnippet({ method, path }: Endpoint, language: Language) {
+  const url = `${API_PREVIEW.baseUrl}${path}`;
+  const body = BODIES[path] && JSON.stringify(BODIES[path], null, 2);
+
+  if (language === "cURL") {
+    return body
+      ? `curl -X ${method} "${url}" \\\n  -H "Content-Type: application/json" \\\n  -d '${body}'`
+      : `curl "${url}"`;
+  }
+  if (language === "JavaScript") {
+    const options = body
+      ? `, {\n  method: "${method}",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify(${body.replace(/\n/g, "\n  ")}),\n}`
+      : "";
+    return `const response = await fetch("${url}"${options});\nconst data = await response.json();`;
+  }
+  const call = body
+    ? `requests.post(\n    "${url}",\n    json=${body.replace(/\n/g, "\n    ")},\n)`
+    : `requests.get("${url}")`;
+  return `import requests\n\nresponse = ${call}\ndata = response.json()`;
+}
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    if (await copyToClipboard(text)) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
+  };
+
+  return (
+    <button type="button" onClick={copy} aria-label={copied ? "Copiado" : label} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 transition-colors hover:bg-white/10 hover:text-white">
+      {copied ? <Check size={14} className="text-cyan-300" aria-hidden /> : <Copy size={14} aria-hidden />}
+    </button>
+  );
+}
+
+/** Resalta únicamente las cadenas de texto del ejemplo. */
+function highlight(code: string) {
+  return code.split(/("[^"\n]*"|'[^']*')/g).map((part, index) =>
+    index % 2 ? <span key={index} className="text-cyan-200">{part}</span> : part,
+  );
+}
 
 export function ApiView() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => { if (await copyToClipboard(snippet)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } };
+  const [endpoint, setEndpoint] = useState<Endpoint>(API_PREVIEW.endpoints[0]);
+  const [language, setLanguage] = useState<Language>("cURL");
+  const snippet = buildSnippet(endpoint, language);
+
   return (
     <div className="bg-[#07111d] text-white">
-      <section className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24"><p className="font-mono text-[10px] uppercase tracking-[.22em] text-fuchsia-300">API / Contrato en diseño</p><div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_.55fr] lg:items-end"><h1 className="text-5xl font-medium leading-[.9] tracking-[-.055em] sm:text-8xl">Una puerta estable<br />hacia los datos.</h1><p className="text-base leading-relaxed text-slate-400">La capa programática será servida por Inmodata. Aquí mostramos el contrato de producto previsto, no una API pública activa.</p></div></section>
-      <section className="border-y border-white/15"><div className="mx-auto grid max-w-[1480px] lg:grid-cols-[.8fr_1.2fr]">
-        <div className="border-b border-white/15 p-5 sm:p-8 lg:border-b-0 lg:border-r lg:p-12"><p className="font-mono text-[9px] uppercase tracking-[.2em] text-cyan-300">Endpoint base previsto</p><p className="mt-4 break-all font-mono text-sm">{API_PREVIEW.baseUrl}</p><div className="mt-10 divide-y divide-white/10 border-y border-white/10">{API_PREVIEW.endpoints.map(endpoint => <div key={endpoint.path} className="grid grid-cols-[55px_1fr] gap-4 py-5"><span className="font-mono text-[10px] text-fuchsia-300">{endpoint.method}</span><div><code className="text-sm text-white">{endpoint.path}</code><p className="mt-2 text-xs text-slate-500">{endpoint.purpose}</p></div></div>)}</div></div>
-        <div className="bg-[#02070c] p-5 sm:p-8 lg:p-12"><div className="flex items-center justify-between border-b border-white/10 pb-4"><span className="font-mono text-[10px] uppercase tracking-[.18em] text-slate-500">Ejemplo JavaScript</span><button onClick={copy} className="flex items-center gap-2 text-xs text-slate-400 hover:text-white">{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? "Copiado" : "Copiar"}</button></div><pre className="mt-7 overflow-x-auto whitespace-pre-wrap text-[12px] leading-7 text-cyan-200">{snippet}</pre></div>
-      </div></section>
-      <section className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24"><div className="grid gap-8 lg:grid-cols-[.65fr_1fr]"><h2 className="text-4xl font-medium leading-none tracking-[-.04em] sm:text-6xl">Datos abiertos aquí.<br /><span className="text-fuchsia-300">Tecnología en Inmodata.</span></h2><div className="max-w-2xl"><p className="leading-relaxed text-slate-400">Las descargas abiertas permanecerán disponibles sin depender de la API. Las consultas avanzadas, mapas y asistencia con IA usarán la tecnología propietaria de Inmodata, una plataforma comercial con cobertura en toda Colombia, plan gratuito y planes de pago. Su expansión a Latinoamérica está prevista para una siguiente etapa.</p><a href="https://inmodata.io" target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 border-b border-cyan-300 pb-2 text-sm font-bold text-cyan-300">Conocer Inmodata <ExternalLink size={15} /></a></div></div></section>
+      <div className="mx-auto max-w-[1480px] px-5 pb-24 sm:px-8 lg:px-12">
+        <header className="flex flex-col gap-8 py-10 lg:flex-row lg:items-end lg:justify-between lg:py-16">
+          <div>
+            <h1 className="text-4xl font-light tracking-[-.04em] sm:text-6xl">API</h1>
+            <p className="mt-4 max-w-xl text-slate-400">Los datos inmobiliarios de Bogotá en tu propia aplicación.</p>
+          </div>
+          <div className="flex max-w-full items-center gap-3 rounded-full border border-white/10 py-1.5 pl-5 pr-1.5">
+            <code className="truncate text-sm text-slate-300">{API_PREVIEW.baseUrl}</code>
+            <CopyButton text={API_PREVIEW.baseUrl} label="Copiar URL base" />
+          </div>
+        </header>
+
+        <div className="mb-8"><InmodataBanner variant="api" /></div>
+
+        <section className="grid gap-8 border-t border-white/10 pt-10 lg:grid-cols-[minmax(0,.75fr)_minmax(0,1.25fr)] lg:gap-12" aria-label="Referencia de endpoints">
+          <div role="group" aria-label="Endpoints" className="grid content-start gap-1">
+            {API_PREVIEW.endpoints.map((item) => {
+              const active = item.path === endpoint.path;
+              return (
+                <button key={item.path} type="button" onClick={() => setEndpoint(item)} aria-pressed={active} className={`rounded-xl border px-5 py-4 text-left transition-colors ${active ? "border-white/15 bg-white/[.05]" : "border-transparent hover:bg-white/[.03]"}`}>
+                  <span className="flex items-center gap-3">
+                    <code className={`text-sm ${active ? "text-white" : "text-slate-300"}`}>{item.path}</code>
+                    <span className={`ml-auto font-mono text-[10px] ${item.method === "GET" ? "text-cyan-300" : "text-violet-300"}`}>{item.method}</span>
+                  </span>
+                  <span className="mt-1.5 block text-sm text-slate-400">{item.purpose}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#050d17]">
+            <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4 font-mono text-xs">
+              <span className={endpoint.method === "GET" ? "text-cyan-300" : "text-violet-300"}>{endpoint.method}</span>
+              <span className="truncate text-slate-300">/open-data/bogota/v1{endpoint.path}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3 px-3 pt-3">
+              <div className="flex gap-1" role="group" aria-label="Lenguaje">
+                {LANGUAGES.map((item) => (
+                  <button key={item} type="button" onClick={() => setLanguage(item)} aria-pressed={language === item} className={`rounded-full px-3 py-1.5 text-xs transition-colors ${language === item ? "bg-white/10 text-white" : "text-slate-400 hover:text-white"}`}>{item}</button>
+                ))}
+              </div>
+              <CopyButton text={snippet} label="Copiar ejemplo" />
+            </div>
+            <pre className="min-h-64 flex-1 overflow-x-auto p-5 text-[13px] leading-7 text-slate-300"><code>{highlight(snippet)}</code></pre>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

@@ -4,22 +4,15 @@ Proyecto de Builker para publicar, consultar y explorar datos abiertos del merca
 
 ## Estado
 
-La interfaz funciona actualmente como prototipo. No publica todavía cifras reales ni habilita descargas externas.
-
-- **Bucket de datos:** integración pendiente para archivos versionados.
-- **Datos y consultas:** experiencia mock preparada para Inmodata API.
-- **Mapas:** visualización mock preparada para Inmodata Maps API.
-- **IA:** flujo mock preparado para Inmodata Intelligence.
-
-Todos los contenidos simulados están marcados como `Demo` o `Próximamente` en la interfaz.
+Integración con Inmodata en implementación. Las pantallas que aún muestran datos de ejemplo lo indican en la interfaz.
 
 ## Rutas
 
 - `/` — presentación y arquitectura del proyecto.
-- `/consultas` — filtros y asistente en modo demo.
-- `/mapa` — prototipo de exploración territorial.
-- `/descargas` — catálogo previsto de datasets.
-- `/api` — contrato preliminar de integración.
+- `/consultas` — filtros y asistente.
+- `/mapa` — exploración territorial.
+- `/descargas` — catálogo de datasets.
+- `/api` — referencia de integración.
 - `/blog` — bitácora del proyecto.
 - `/studio` — Sanity Studio.
 
@@ -43,4 +36,4 @@ Consulta `.env.example` para configurar Sanity. Las credenciales del bucket y de
 
 ## Propiedad
 
-Construido por [Builker](https://builker.com) con tecnología de datos prevista de [Inmodata](https://inmodata.io).
+Construido por [Builker](https://builker.com) con tecnología de datos prevista de [Inmodata](https://inmodata.builker.com).

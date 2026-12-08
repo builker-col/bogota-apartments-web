@@ -6,15 +6,21 @@ export const API_MONTHLY_PATH = "/observations";
 export const API_MONTHLY_URL = `${API_BASE_URL}${API_MONTHLY_PATH}`;
 export const SITE_VERSION = packageJson.version;
 export const CONTACT_EMAIL = "contacto@builker.com";
-export const INMODATA_URL = "https://inmodata.io";
+export const INMODATA_URL = "https://inmodata.builker.com";
+export const INMODATA_DOCS_URL = "https://docs.inmodata.builker.com";
 
-export function inmodataPromoUrl(content: "logo" | "cta") {
+/** Enlace a Inmodata con atribución: `placement` es el bloque y `content` el elemento. */
+export function inmodataUrl(
+  path: "/" | "/home" | "/cobertura" | "/pricing",
+  placement: string,
+  content = "cta",
+) {
   const params = new URLSearchParams({
     utm_source: "bogota",
-    utm_medium: "banner",
-    utm_campaign: "api-page",
+    utm_medium: "referral",
+    utm_campaign: placement,
     utm_content: content,
   });
 
-  return `${INMODATA_URL}?${params.toString()}`;
+  return `${INMODATA_URL}${path}?${params.toString()}`;
 }

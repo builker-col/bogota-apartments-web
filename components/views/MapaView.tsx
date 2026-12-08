@@ -1,30 +1,89 @@
 "use client";
 
-import { useState } from "react";
-import { Layers, MapPin } from "lucide-react";
-import { DEMO_ZONES } from "@/lib/bogota-apartments/data";
+import { useEffect, useRef, useState } from "react";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import { Locate, MapPinOff } from "lucide-react";
+import { InmodataBanner } from "@/components/promo/InmodataBanner";
 
-const layers = ["Intensidad de oferta", "Tipología", "Rangos de área"] as const;
+const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+const CITY = { name: "Toda la ciudad", center: [-74.1, 4.65] as [number, number], zoom: 10.8 };
+
+// Centros aproximados, solo para encuadrar el mapa.
+const AREAS: (typeof CITY)[] = [
+  CITY,
+  { name: "Usaquén", center: [-74.032, 4.718], zoom: 12.6 },
+  { name: "Suba", center: [-74.083, 4.741], zoom: 12.4 },
+  { name: "Chapinero", center: [-74.055, 4.649], zoom: 13 },
+  { name: "Teusaquillo", center: [-74.085, 4.637], zoom: 13.2 },
+  { name: "Kennedy", center: [-74.153, 4.627], zoom: 12.6 },
+];
 
 export function MapaView() {
-  const [layer, setLayer] = useState<(typeof layers)[number]>(layers[0]);
-  const [selected, setSelected] = useState(DEMO_ZONES[0]);
+  const container = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
+  const [area, setArea] = useState(CITY.name);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!TOKEN || !container.current) return;
+    const instance = new mapboxgl.Map({
+      accessToken: TOKEN,
+      container: container.current,
+      style: "mapbox://styles/mapbox/dark-v11",
+      center: CITY.center,
+      zoom: CITY.zoom,
+      cooperativeGestures: true,
+    });
+    instance.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
+    // Solo se avisa si el mapa nunca llega a cargar (token inválido o sin red).
+    instance.on("error", () => { if (!instance.isStyleLoaded()) setFailed(true); });
+    instance.on("load", () => setFailed(false));
+    map.current = instance;
+    return () => {
+      instance.remove();
+      map.current = null;
+    };
+  }, []);
+
+  const goTo = (next: typeof CITY) => {
+    setArea(next.name);
+    map.current?.flyTo({ center: next.center, zoom: next.zoom, essential: false });
+  };
+
+  const problem = !TOKEN
+    ? "Falta NEXT_PUBLIC_MAPBOX_TOKEN en el archivo .env."
+    : failed ? "No se pudo cargar el mapa. Revisa tu conexión e inténtalo de nuevo." : null;
+
   return (
     <div className="bg-[#07111d] text-white">
-      <section className="mx-auto max-w-[1480px] px-5 pb-8 pt-16 sm:px-8 lg:px-12 lg:pt-24">
-        <p className="font-mono text-[10px] uppercase tracking-[.22em] text-cyan-300">Mapa / Prototipo conectado a Inmodata</p>
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_.55fr] lg:items-end"><h1 className="text-5xl font-medium leading-[.9] tracking-[-.055em] sm:text-8xl">Bogotá se entiende<br /><span className="text-cyan-300">por capas.</span></h1><p className="max-w-xl text-base leading-relaxed text-slate-400">Esta visualización usa puntos simulados para validar la experiencia. Después recibirá geometrías y agregados desde la API de Inmodata.</p></div>
-      </section>
-      <section className="mx-auto grid max-w-[1480px] border-y border-white/15 lg:grid-cols-[280px_1fr_300px]">
-        <aside className="border-b border-white/15 p-5 lg:border-b-0 lg:border-r lg:p-7"><p className="font-mono text-[9px] uppercase tracking-[.2em] text-slate-500">Capas disponibles</p><div className="mt-5 divide-y divide-white/10 border-y border-white/10">{layers.map(item => <button key={item} onClick={() => setLayer(item)} className={`flex w-full items-center justify-between py-4 text-left text-sm ${layer === item ? "text-cyan-300" : "text-slate-400 hover:text-white"}`}><span>{item}</span><Layers size={15} /></button>)}</div><div className="mt-8 border border-fuchsia-400/30 bg-fuchsia-400/5 p-4"><p className="font-mono text-[9px] uppercase tracking-[.18em] text-fuchsia-300">Demo visible</p><p className="mt-2 text-xs leading-relaxed text-slate-400">No representa valores actuales ni debe usarse para tomar decisiones.</p></div></aside>
-        <div className="relative min-h-[540px] overflow-hidden bg-[#0a1b29]">
-          <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.08)_1px,transparent_1px)] [background-size:42px_42px]" />
-          <div className="absolute inset-[8%] border border-white/10 [clip-path:polygon(33%_0,64%_5%,81%_25%,75%_45%,91%_68%,67%_96%,32%_90%,14%_66%,22%_42%,8%_23%)] bg-[#0f2c3e]" />
-          {DEMO_ZONES.map(zone => <button key={zone.name} onClick={() => setSelected(zone)} aria-label={`Seleccionar ${zone.name}`} className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/60 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white" style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: zone.size * 2.8, height: zone.size * 2.8, background: `${zone.tone}99`, boxShadow: `0 0 45px ${zone.tone}66` }}><span className="sr-only">{zone.name}</span></button>)}
-          <div className="absolute bottom-5 left-5 bg-[#07111d]/90 px-4 py-3 text-xs"><span className="text-slate-500">Capa:</span> {layer}</div>
+      <div className="mx-auto max-w-[1480px] px-5 pb-16 sm:px-8 lg:px-12">
+        <header className="py-8 lg:py-10">
+          <h1 className="text-4xl font-light tracking-[-.04em] sm:text-6xl">Mapa de Bogotá</h1>
+          <p className="mt-4 text-slate-400">Explora el mercado inmobiliario zona por zona.</p>
+        </header>
+
+        <div className="mb-6"><InmodataBanner variant="mapa" /></div>
+
+        <div className="flex gap-2 overflow-x-auto pb-4" role="group" aria-label="Ir a una zona">
+          {AREAS.map((item) => (
+            <button key={item.name} type="button" onClick={() => goTo(item)} aria-pressed={area === item.name} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors ${area === item.name ? "bg-white text-[#07111d]" : "text-slate-400 hover:text-white"}`}>
+              {item === CITY && <Locate size={14} aria-hidden />}
+              {item.name}
+            </button>
+          ))}
         </div>
-        <aside className="border-t border-white/15 p-5 lg:border-l lg:border-t-0 lg:p-7"><MapPin className="text-fuchsia-300" size={20} /><p className="mt-8 font-mono text-[9px] uppercase tracking-[.2em] text-slate-500">Zona seleccionada</p><h2 className="mt-3 text-3xl font-medium">{selected.name}</h2><div className="mt-8 space-y-5 border-t border-white/10 pt-6 text-sm"><div><p className="text-slate-500">Lectura</p><p className="mt-1">Muestra de interfaz</p></div><div><p className="text-slate-500">Fuente futura</p><p className="mt-1">Inmodata Maps API</p></div><div><p className="text-slate-500">Estado</p><p className="mt-1 text-fuchsia-300">Datos simulados</p></div></div></aside>
-      </section>
+
+        <section className="relative h-[68dvh] min-h-[440px] overflow-hidden rounded-2xl border border-white/10 bg-[#0a1522]" aria-label="Mapa interactivo de Bogotá">
+          <div ref={container} className="h-full w-full" />
+          {problem && (
+            <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0a1522] px-6 text-center text-sm text-slate-400">
+              <MapPinOff size={28} strokeWidth={1.5} aria-hidden />
+              <p>{problem}</p>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -5,27 +5,31 @@ import { urlFor } from "@/lib/sanity/image";
 export const portableTextComponents: PortableTextComponents = {
   block: {
     h2: ({ children }) => (
-      <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-10 mb-4 tracking-tight">
+      <h2 className="text-2xl sm:text-3xl font-light text-white mt-12 mb-4 tracking-[-.03em]">
         {children}
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-8 mb-3">
+      <h3 className="text-xl sm:text-2xl font-normal text-white mt-8 mb-3">
         {children}
       </h3>
     ),
     normal: ({ children }) => (
-      <p className="text-slate-600 leading-relaxed mb-4">{children}</p>
+      <p className="text-slate-300 leading-8 mb-5">{children}</p>
     ),
     blockquote: ({ children }) => (
-      <blockquote className="border-l-4 border-blue-500 pl-4 my-6 text-slate-700 italic">
+      <blockquote className="border-l border-white/30 pl-6 my-8 text-xl font-light leading-relaxed text-white">
         {children}
       </blockquote>
     ),
   },
+  list: {
+    bullet: ({ children }) => <ul className="mb-5 list-disc space-y-2 pl-5 leading-8 text-slate-300">{children}</ul>,
+    number: ({ children }) => <ol className="mb-5 list-decimal space-y-2 pl-5 leading-8 text-slate-300">{children}</ol>,
+  },
   marks: {
     strong: ({ children }) => (
-      <strong className="font-semibold text-slate-800">{children}</strong>
+      <strong className="font-semibold text-white">{children}</strong>
     ),
     em: ({ children }) => <em className="italic">{children}</em>,
     link: ({ children, value }) => {
@@ -35,7 +39,7 @@ export const portableTextComponents: PortableTextComponents = {
       return (
         <a
           href={href}
-          className="text-blue-600 font-semibold hover:text-blue-700 underline underline-offset-2"
+          className="text-cyan-300 underline underline-offset-4 hover:text-white"
           {...(isExternal
             ? { target: "_blank", rel: "noopener noreferrer" }
             : {})}
@@ -54,7 +58,7 @@ export const portableTextComponents: PortableTextComponents = {
 
       return (
         <figure className="my-8">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-slate-100">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-white/[.04]">
             <Image
               src={imageUrl}
               alt={alt}
