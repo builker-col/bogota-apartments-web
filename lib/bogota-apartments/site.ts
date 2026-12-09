@@ -3,7 +3,7 @@ import packageJson from "@/package.json";
 export const SITE_URL = "https://bogota.builker.com";
 export const OPEN_API_ORIGIN = "https://api.inmodata.builker.com";
 export const API_BASE_URL = `${OPEN_API_ORIGIN}/open/v1`;
-export const API_DOCS_URL = `${OPEN_API_ORIGIN}/open/docs`;
+export const API_DOCS_URL = "https://docs.inmodata.builker.com/datos-abiertos";
 export const SITE_VERSION = packageJson.version;
 export const CONTACT_EMAIL = "contacto@builker.com";
 export const INMODATA_URL = "https://inmodata.builker.com";
