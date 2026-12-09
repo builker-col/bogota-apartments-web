@@ -3,7 +3,7 @@ import { createPageMetadata } from "@/lib/bogota-apartments/seo";
 
 export const metadata = createPageMetadata({
   title: "Consultas del mercado inmobiliario de Bogotá",
-  description: "Consultas estructuradas y exploración con IA para los datos abiertos inmobiliarios de Bogotá.",
+  description: "Compara precios y avisos de venta y arriendo por localidad y barrio de Bogotá.",
   path: "/consultas",
 });
 

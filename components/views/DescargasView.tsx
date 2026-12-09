@@ -1,19 +1,62 @@
 "use client";
 
-import { Download, FileText } from "lucide-react";
-import { DATASETS } from "@/lib/bogota-apartments/data";
-import { useToast } from "@/components/site/ToastProvider";
+import { Download } from "lucide-react";
+import { Attribution } from "@/components/data/Controls";
+import { formatMonth, useOpenData, type Releases } from "@/lib/bogota-apartments/open-data";
+import { OPEN_API_ORIGIN } from "@/lib/bogota-apartments/site";
+
+const GROUPS: { name: string; description: string; match: RegExp }[] = [
+  { name: "Mercado por localidad", description: "Serie mensual de precios y avisos de venta y arriendo.", match: /^market_locality/ },
+  { name: "Mercado por barrio", description: "Ventana móvil de tres meses.", match: /^market_neighborhood/ },
+  { name: "Mapa de localidades", description: "Polígonos con las cifras del corte.", match: /^zones_localidades/ },
+  { name: "Mapa de barrios", description: "Polígonos con las cifras del corte.", match: /^zones_barrios/ },
+  { name: "Metadatos y licencia", description: "Cómo se construyó el corte y cómo citarlo.", match: /^(metadata|LICENSE)/ },
+];
+
+const formatBytes = (bytes: number) =>
+  bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`;
 
 export function DescargasView() {
-  const { showToast } = useToast();
-  const pending = (name: string) => showToast(`${name}: la descarga se habilitará cuando conectemos el bucket.`);
+  const { data, error } = useOpenData<Releases>("/bogota/releases");
+  const release = data?.data[0];
+
   return (
-    <div className="bg-[#eef0ec]">
-      <section className="bg-[#d9ff48] px-5 py-16 sm:px-8 lg:py-24"><div className="mx-auto max-w-[1380px]"><p className="font-mono text-[10px] uppercase tracking-[.22em]">Descargas / Catálogo abierto</p><h1 className="mt-6 max-w-5xl text-5xl font-medium leading-[.9] tracking-[-.055em] sm:text-8xl">Los datos también deben poder salir de aquí.</h1><p className="mt-8 max-w-2xl text-lg leading-relaxed">Catálogo de archivos públicos, versionados y documentados.</p></div></section>
-      <section className="mx-auto max-w-[1380px] px-5 py-16 sm:px-8 lg:py-24">
-        <div className="border-t border-[#07111d]/25">{DATASETS.map((dataset, index) => <article key={dataset.id} className="grid gap-7 border-b border-[#07111d]/25 py-9 lg:grid-cols-[80px_1.1fr_.7fr_190px] lg:items-center"><span className="font-mono text-[10px] text-violet-700">0{index + 1}</span><div><h2 className="text-2xl font-semibold">{dataset.name}</h2><p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">{dataset.description}</p></div><dl className="grid grid-cols-2 gap-5 text-xs"><div><dt className="font-mono text-[9px] uppercase tracking-[.16em] text-slate-500">Cobertura</dt><dd className="mt-2 font-semibold">{dataset.coverage}</dd></div><div><dt className="font-mono text-[9px] uppercase tracking-[.16em] text-slate-500">Actualización</dt><dd className="mt-2 font-semibold">{dataset.cadence}</dd></div><div className="col-span-2"><dt className="font-mono text-[9px] uppercase tracking-[.16em] text-slate-500">Formatos</dt><dd className="mt-2">{dataset.formats.join(" · ")}</dd></div></dl><button type="button" onClick={() => pending(dataset.name)} className="flex items-center justify-between bg-[#07111d] px-5 py-4 text-sm font-bold text-white hover:bg-violet-700">Próximamente <Download size={16} /></button></article>)}</div>
-        <div className="mt-14 grid gap-8 border border-[#07111d]/25 p-6 sm:p-9 lg:grid-cols-[auto_1fr]"><FileText size={24} /><div><h2 className="text-xl font-semibold">Cada archivo vendrá acompañado de contexto.</h2><p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">Versión, fecha de corte, licencia, diccionario de campos, metodología, cobertura y limitaciones. No publicaremos archivos sin explicar cómo deben leerse.</p></div></div>
-      </section>
+    <div className="bg-[#07111d] text-white">
+      <div className="mx-auto min-h-[calc(100dvh-76px)] max-w-[1100px] px-5 pb-24 sm:px-8">
+        <header className="py-10 lg:py-16">
+          <h1 className="text-4xl font-light tracking-[-.04em] sm:text-6xl">Descargas</h1>
+          <p className="mt-4 max-w-xl text-slate-400">{release ? `Archivos del corte de ${formatMonth(release.month)}.` : "Archivos abiertos, versionados y documentados."}</p>
+        </header>
+
+        {!release ? (
+          <p role="status" className="border-t border-white/10 py-24 text-center text-sm text-slate-400">{error ?? (data ? "Todavía no hay archivos publicados." : "Cargando archivos…")}</p>
+        ) : (
+          <div className="border-t border-white/10">
+            {GROUPS.map((group) => {
+              const files = release.files.filter((file) => group.match.test(file.name));
+              if (!files.length) return null;
+              return (
+                <section key={group.name} className="flex flex-col gap-5 border-b border-white/10 py-8 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <h2 className="text-xl font-light">{group.name}</h2>
+                    <p className="mt-2 text-sm text-slate-400">{group.description}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {files.map((file) => (
+                      <a key={file.name} href={`${OPEN_API_ORIGIN}${file.url}`} download title={`${file.name}\nSHA-256: ${file.sha256}`} aria-label={`Descargar ${file.name}`} className="inline-flex items-center gap-3 rounded-full border border-white/10 px-4 py-2.5 text-sm transition-colors hover:border-white/40">
+                        <span className="uppercase">{file.name.split(".").pop()}</span>
+                        <span className="text-xs text-slate-500">{formatBytes(file.bytes)}</span>
+                        <Download size={14} aria-hidden />
+                      </a>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        )}
+        <div className="mt-8"><Attribution /></div>
+      </div>
     </div>
   );
 }

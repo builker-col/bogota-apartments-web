@@ -1,14 +1,30 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bot, Database, Download, Map, Search } from "lucide-react";
-import { DATASETS, INTEGRATIONS } from "@/lib/bogota-apartments/data";
+import { ArrowRight, ArrowUpRight, Code, Download, Map, Search } from "lucide-react";
+import { CityNow } from "@/components/data/CityNow";
 import { inmodataUrl } from "@/lib/bogota-apartments/site";
 
 const paths = [
-  { href: "/consultas", icon: Search, number: "01", title: "Consulta el mercado", text: "Combina zona, periodo, inmueble y variables en una experiencia reproducible." },
-  { href: "/mapa", icon: Map, number: "02", title: "Lee el territorio", text: "Explora capas y patrones espaciales sobre una representación de Bogotá." },
-  { href: "/descargas", icon: Download, number: "03", title: "Trabaja con los archivos", text: "Descarga datasets versionados, su diccionario y las notas metodológicas." },
-  { href: "/api", icon: Bot, number: "04", title: "Construye sobre los datos", text: "Conoce la API de datos, consultas, mapas e inteligencia artificial." },
+  { href: "/consultas", icon: Search, title: "Consultas", text: "Compara precios y avisos por localidad, barrio y estrato." },
+  { href: "/mapa", icon: Map, title: "Mapa", text: "El precio por metro cuadrado de venta y arriendo, zona por zona." },
+  { href: "/descargas", icon: Download, title: "Descargas", text: "Archivos CSV, Parquet y GeoJSON de cada corte mensual." },
+  { href: "/api", icon: Code, title: "API", text: "Los mismos datos, sin llave, para tu propia aplicación." },
 ];
+
+const layers = [
+  { name: "Archivos abiertos", text: "Cada corte mensual queda publicado y no se modifica.", by: "Descargas" },
+  { name: "Datos agregados", text: "Medianas y conteos, sin avisos individuales ni coordenadas.", by: "InmoData" },
+  { name: "API pública", text: "Sin llave, con un límite de 30 peticiones por minuto.", by: "REST · JSON" },
+  { name: "Geografía", text: "Polígonos de localidades y barrios con indicadores de transporte y estrato.", by: "IDECA" },
+];
+
+const datasets = [
+  { name: "Mercado por localidad", text: "Serie mensual de precios y avisos de venta y arriendo.", formats: ["CSV", "Parquet"] },
+  { name: "Mercado por barrio", text: "Ventana móvil de tres meses; solo se publican cifras con muestra suficiente.", formats: ["CSV", "Parquet"] },
+  { name: "Mapas y metodología", text: "Polígonos con las cifras del corte, metadatos y licencia.", formats: ["GeoJSON", "JSON", "TXT"] },
+];
+
+const container = "mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-12";
+const heading = "text-3xl font-light tracking-[-.03em] sm:text-5xl";
 
 export function LandingView() {
   return (
@@ -28,39 +44,67 @@ export function LandingView() {
         </div>
       </section>
 
-      <section className="border-b border-[#07111d]/15 bg-[#d9ff48] text-[#07111d]">
-        <div className="mx-auto grid max-w-[1480px] gap-5 px-5 py-8 sm:px-8 lg:grid-cols-[.4fr_1fr] lg:px-12">
-          <p className="font-mono text-[10px] uppercase tracking-[.2em]">Construido por Builker</p>
-          <p className="text-xl font-medium leading-snug sm:text-3xl">Convertimos datos complejos en infraestructura abierta para entender Bogotá. Builker diseña y construye la experiencia; Inmodata aporta la tecnología inmobiliaria que la hará crecer.</p>
-        </div>
-      </section>
+      <div className="bg-[#07111d] text-white">
+        <CityNow />
 
-      <section className="mx-auto max-w-[1480px] px-5 py-20 sm:px-8 lg:px-12 lg:py-32">
-        <div className="grid gap-12 lg:grid-cols-[.62fr_1.38fr]">
-          <div><p className="font-mono text-[10px] uppercase tracking-[.22em] text-violet-700">Cómo se usa</p><h2 className="mt-5 text-4xl font-medium leading-[.98] tracking-[-.04em] sm:text-6xl">Cuatro formas de entrar a los datos.</h2></div>
-          <div className="border-t border-[#07111d]/20">
-            {paths.map(({ href, icon: Icon, number, title, text }) => (
-              <Link href={href} key={href} className="group grid gap-5 border-b border-[#07111d]/20 py-7 sm:grid-cols-[3rem_1fr_1fr_2rem] sm:items-center">
-                <span className="font-mono text-[10px] text-violet-700">{number}</span><span className="flex items-center gap-3 text-xl font-semibold"><Icon size={19} />{title}</span><span className="text-sm leading-relaxed text-slate-600">{text}</span><ArrowRight className="transition-transform group-hover:translate-x-1" size={18} />
-              </Link>
-            ))}
+        <section className="border-t border-white/10">
+          <p className={`${container} py-20 text-2xl font-light leading-snug tracking-[-.02em] sm:text-4xl lg:py-28`}>
+            <span className="block max-w-5xl">Convertimos datos complejos en infraestructura abierta para entender Bogotá. <span className="text-slate-500">Builker diseña y construye la experiencia; Inmodata aporta los datos y la tecnología inmobiliaria.</span></span>
+          </p>
+        </section>
+
+        <section className="border-t border-white/10">
+          <div className={`${container} grid gap-12 py-24 lg:grid-cols-[.6fr_1.4fr] lg:py-32`}>
+            <h2 className={heading}>Cuatro formas de entrar a los datos.</h2>
+            <div className="border-t border-white/10">
+              {paths.map(({ href, icon: Icon, title, text }) => (
+                <Link href={href} key={href} className="group grid grid-cols-[2.5rem_1fr_1.5rem] items-center gap-y-2 border-b border-white/10 py-8 sm:grid-cols-[3.5rem_1fr_1.4fr_1.5rem]">
+                  <Icon size={20} strokeWidth={1.5} className="text-cyan-300" aria-hidden />
+                  <h3 className="text-xl font-light">{title}</h3>
+                  <p className="order-last col-start-2 text-sm leading-relaxed text-slate-400 sm:order-none sm:col-start-auto">{text}</p>
+                  <ArrowRight size={17} className="justify-self-end text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-white" aria-hidden />
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="bg-[#07111d] text-white">
-        <div className="mx-auto max-w-[1480px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-end"><div><p className="font-mono text-[10px] uppercase tracking-[.22em] text-cyan-300">Arquitectura</p><h2 className="mt-5 text-4xl font-medium leading-none tracking-[-.04em] sm:text-6xl">Abierto por diseño.<br />Conectado con criterio.</h2></div><p className="max-w-xl text-slate-400">Los archivos públicos viven en un bucket versionado. Inmodata aporta capacidades de consulta, geografía e IA desde su tecnología propietaria, manteniendo una separación clara entre este proyecto abierto y su plataforma comercial.</p></div>
-          <div className="mt-14 grid border-l border-t border-white/15 sm:grid-cols-2 lg:grid-cols-5">
-            {INTEGRATIONS.map((item) => <div key={item.id} className="min-h-56 border-b border-r border-white/15 p-5"><Database size={17} className="text-cyan-300" /><h3 className="mt-10 text-lg font-semibold">{item.name}</h3><p className="mt-3 text-xs leading-relaxed text-slate-400">{item.description}</p><p className="mt-6 font-mono text-[9px] uppercase tracking-[.16em] text-slate-600">{item.provider}</p></div>)}
+        <section className="border-t border-white/10">
+          <div className={`${container} py-24 lg:py-32`}>
+            <div className="grid gap-8 lg:grid-cols-2 lg:items-end">
+              <h2 className={heading}>Abierto por diseño.<br />Conectado con criterio.</h2>
+              <p className="max-w-xl text-sm leading-relaxed text-slate-400">Los datos salen de avisos residenciales que InmoData procesa y deduplica. Aquí se publican agregados, con una separación clara entre este proyecto abierto y su plataforma comercial.</p>
+            </div>
+            <div className="mt-16 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+              {layers.map((item) => (
+                <div key={item.name} className="flex flex-col border-t border-white/15 py-7">
+                  <h3 className="text-lg font-light">{item.name}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-400">{item.text}</p>
+                  <p className="mt-auto pt-8 text-xs uppercase tracking-[.2em] text-slate-600">{item.by}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-[1480px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <div className="flex flex-col gap-5 border-b border-[#07111d]/20 pb-8 sm:flex-row sm:items-end sm:justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.22em] text-violet-700">Catálogo inicial</p><h2 className="mt-4 text-4xl font-medium tracking-[-.04em] sm:text-6xl">Qué publicamos.</h2></div><Link href="/descargas" className="flex items-center gap-2 text-sm font-bold">Abrir catálogo <ArrowRight size={16} /></Link></div>
-        <div className="grid lg:grid-cols-3">{DATASETS.map((dataset, i) => <article key={dataset.id} className="border-b border-[#07111d]/20 py-8 lg:border-r lg:px-7 first:pl-0 last:border-r-0"><span className="font-mono text-[10px] text-violet-700">0{i + 1}</span><h3 className="mt-8 text-2xl font-semibold">{dataset.name}</h3><p className="mt-4 text-sm leading-relaxed text-slate-600">{dataset.description}</p><div className="mt-8 flex flex-wrap gap-2">{dataset.formats.map(format => <span key={format} className="border border-[#07111d]/25 px-2 py-1 font-mono text-[9px]">{format}</span>)}</div></article>)}</div>
-      </section>
+        <section className="border-t border-white/10">
+          <div className={`${container} py-24 lg:py-32`}>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <h2 className={heading}>Qué publicamos.</h2>
+              <Link href="/descargas" className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white">Abrir catálogo <ArrowRight size={15} aria-hidden /></Link>
+            </div>
+            <div className="mt-14 grid gap-4 lg:grid-cols-3">
+              {datasets.map((dataset) => (
+                <article key={dataset.name} className="flex flex-col rounded-2xl border border-white/10 p-8">
+                  <h3 className="text-xl font-light">{dataset.name}</h3>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-400">{dataset.text}</p>
+                  <p className="mt-auto pt-10 text-xs uppercase tracking-[.2em] text-slate-500">{dataset.formats.join(" · ")}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
 
       <aside className="border-t border-[#07111d]/15" aria-label="Inmodata">
         <div className="mx-auto flex max-w-[1480px] flex-col gap-5 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">

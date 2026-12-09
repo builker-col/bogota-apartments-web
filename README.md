@@ -32,7 +32,7 @@ npm run build
 
 ## Variables
 
-Consulta `.env.example` para configurar Sanity. Las credenciales del bucket y de Inmodata deberán incorporarse únicamente en el servidor cuando las integraciones estén listas; no deben exponerse en componentes cliente.
+Consulta `.env.example` para configurar Sanity y Mapbox. Los datos vienen de la API abierta de Inmodata (`https://api.inmodata.builker.com/open/v1`, documentación en `/open/docs`), que no requiere credenciales.
 
 ## Propiedad
 
